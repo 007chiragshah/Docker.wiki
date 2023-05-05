@@ -36,14 +36,32 @@
 ![how_it_done](https://user-images.githubusercontent.com/131476637/236405609-3e806caf-b354-43c2-95ec-304477a1ebbb.png)
 
 - In docker, there is multiple dockerized images are stored on the docker hub so we do not need to install any application or software.
-- We can access any application by the docker run command with instance/container name.
-- So once we run the docker run the command it will first check into the local repository if the instance is there or not and it's not 
-  found then it will go to the docker hub and bring the instance and run it.
-- It will happen only once when we install the instance the first time, then it will get from the local storage.
+- We can access any application by the docker run command with the image name.
+- So once we run the docker run command it will first check into the local repository if the image is there or not and it's not 
+  found then it will go to the docker hub and bring the image and run it.
+- It will happen only once when we run the image the first time, then it will get from the local storage.
 - you can download the same instance multiple times and it will work as a redundant instance or load balancer.
 - We can install/run any instances by the docker run command.
 
 ***
 
-## 
+## Container vs Image
+![container_vs_Image](https://user-images.githubusercontent.com/131476637/236409115-2f170e54-dc37-4933-a2c5-a1187c5713a1.png)
+
+- Image is a template or a packet just like a VM template which is used to create one or more containers.
+- Containers running instances of images that are isolated having their own environment and set of processes.
+- As we mentioned earlier there are so many products dockerized already.
+- If you couldn't find any image you want then you can create your own image and push it to the docker hub and make it available for 
+  the public.
+
+***
+## Docker in DevOps -
+
+- Developer provides a build to the Operation team install on the production environment with a set of instructions like how to install the 
+  host. what prerequisites should be installed before installing the build or how to resolve the dependencies.
+- As the operation team has not built the app on their own they might do some mistakes in the installation or also when any hidden issues  
+  came they 
+  need to work with the developer to resolve it.
+
+
 
