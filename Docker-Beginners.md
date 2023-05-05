@@ -30,7 +30,8 @@
 - For VM we can use multiple OS on single hardware and from docker we can run different applications with different containers on a single OS.
 
 ***
-## Docker Run Command
+## Docker Command
+# docker run
 
 ![how_it_done](https://user-images.githubusercontent.com/131476637/236405609-3e806caf-b354-43c2-95ec-304477a1ebbb.png)
 
@@ -39,4 +40,10 @@
 - So once we run the docker run the command it will first check into the local repository if the instance is there or not and it's not 
   found then it will go to the docker hub and bring the instance and run it.
 - It will happen only once when we install the instance the first time, then it will get from the local storage.
+- you can download the same instance multiple times and it will work as a redundant instance or load balancer.
+- We can install/run any instances by the docker run command.
+
+***
+
+## 
 
