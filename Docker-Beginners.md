@@ -64,7 +64,7 @@
 
 ***
 ## Docker Command
-### docker run
+1. docker run
 
 ![how_it_done](https://user-images.githubusercontent.com/131476637/236405609-3e806caf-b354-43c2-95ec-304477a1ebbb.png)
 
@@ -76,8 +76,57 @@
 - you can download the same instance multiple times and it will work as a redundant instance or load balancer.
 - We can install/run any instances by the docker run command.
 
-### docker pull
-- By using this command the image will not run it is just downloaded to the local storage from the docker hub.
+2. docker pull image_name -- By using this command the image will not run it is just downloaded to the local storage from the docker hub.
+3. docker ps  -- This command will list out all the running containers and some basic information of it.
+4. docker ps -a -- This command will list our all the containers which are not running with some basic information of it
+5. docker stop container_name/id -- This command will stop the running container.
+6. docker start container_name/id -- This will start the container which is existed.
+7. docker rm container_name/id  -- This command will remove the container permanently
+8. docker images -- This command will list out all the imaages.
+9. docker rmi image_name/id  -- This command will remove the image permanantly.
 
+- When we run any os let's say ubuntu with docker run command and then check with 'docker ps -a' command it will show into the exceed state because 
+  unlike VM containers are not meant to host the OS, as it meant to run any specific task or a process such as to host the instance of webserver or a 
+  application or a DB, once the task will done it will get exceeded.
 
+- Containers only leaves as long as the process inside it is alive, if the service inside it is stopped or crashed then the container will get stopped or 
+  exceeded. This is why when you run the container with ubuntu image it will stops immediatly as inside it there is not any process is running by default
 
+- If a image like ubuntu is not running by default then we can instruct the docker to run the process with a docker run command, for example, we can run 
+  the sleep command for 5 sec as below -
+
+  docker run ubuntu sleep 5
+
+- So it will go to sleep for 5 sec and once the sleep command gets exceeded the container will stop.
+
+***
+## Attach and Detach with Docker run
+
+###  Attach mode
+- By default a container runs in a attach mode so when we run any command with the 'docker run' command we cannot do anything except see the output 
+  until the process is not get exceeded because when the process will get exceeded only then we will get the terminal.
+
+- if we want to run any stop container in attach mode we can run the below command -
+
+  docker attach container_id/name
+
+### Detach mode -
+- Detach mode is used to run any app or process in background so when the process is running on same time we can also do the another task.
+  
+  docker run -d kodekloud/simple-webapp
+
+- we need to use the '-d' with docker run command to run any process or image in background.
+
+***
+## Tag
+
+- If we want to run any container with some specific things let's say with specific version we need to tag that with container.
+  
+  docker run redis:4.0
+
+- here we are running redis image with it's older version 4.0. If we are not mentioning any tag docker by default run any process or image with the 
+  latest tag.
+- As a used we can find all the supported tag and version into docker hub. Each version has a short and long tag.
+
+***
+## Standerd input - stdin
