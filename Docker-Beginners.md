@@ -70,29 +70,50 @@
 
 - In docker, there is multiple dockerized images are stored on the docker hub so we do not need to install any application or software.
 - We can access any application by the docker run command with the image name.
-- So once we run the docker run command it will first check into the local repository if the image is there or not and it's not 
+- So once we run the docker run the command it will first check into the local repository if the image is there or not and it's not 
   found then it will go to the docker hub and bring the image and run it.
 - It will happen only once when we run the image the first time, then it will get from the local storage.
 - you can download the same instance multiple times and it will work as a redundant instance or load balancer.
 - We can install/run any instances by the docker run command.
 
-2. docker pull image_name -- By using this command the image will not run it is just downloaded to the local storage from the docker hub.
-3. docker ps  -- This command will list out all the running containers and some basic information of it.
-4. docker ps -a -- This command will list our all the containers which are not running with some basic information of it
-5. docker stop container_name/id -- This command will stop the running container.
-6. docker start container_name/id -- This will start the container which is existed.
-7. docker rm container_name/id  -- This command will remove the container permanently
-8. docker images -- This command will list out all the imaages.
-9. docker rmi image_name/id  -- This command will remove the image permanantly.
+ 2. docker pull image_name -- By using this command the image will not run it is just downloaded to the local storage from the docker hub.
+ 3. docker ps  -- This command will list out all the running containers and some basic information about them.
+ 4. docker ps -a -- This command will list out all the containers which are not running with some basic information about it
+ 5. docker stop container_name/id -- This command will stop the running container.
+ 6. docker start container_name/id -- This will start the container which is existed.
+ 7. docker rm container_name/id  -- This command will remove the container permanently
+ 8. docker images -- This command will list out all the images.
+ 9. docker rmi image_name/id  -- This command will remove the image permanently.
+10. docker run -it ubuntu /bin/bash  -- It will land you into the container
+    Note: if you want to come out from the container and want that container runs in the background then you can pres 'ctrl+pq', it will 
+          take you out of the container but it will still run in the background 
 
-- When we run any os let's say ubuntu with docker run command and then check with 'docker ps -a' command it will show into the exceed state because 
-  unlike VM containers are not meant to host the OS, as it meant to run any specific task or a process such as to host the instance of webserver or a 
-  application or a DB, once the task will done it will get exceeded.
+## New way of running the commands
+- As there were lots of docker commands so they have made the directory for commands which you can see by the 'docker --help' command
 
-- Containers only leaves as long as the process inside it is alive, if the service inside it is stopped or crashed then the container will get stopped or 
-  exceeded. This is why when you run the container with ubuntu image it will stops immediatly as inside it there is not any process is running by default
+![docker_command](https://user-images.githubusercontent.com/131476637/236745356-a684a144-1d9e-4a7e-b36c-4f864e01d2b2.png)
 
-- If a image like ubuntu is not running by default then we can instruct the docker to run the process with a docker run command, for example, we can run 
+- Here you can see we have gotten the parent command, and child commands and also got the global option.
+- with a combination of these we can run any command easily, for example -
+   docker container(from parent) ls(from chile)
+
+11. docker container ls -aq -- This will list out the id of all the containers
+12. docker container rm $(docker container ls -aq) -- This will remove all the containers together
+13. docker container inspect container_name/id -- this will use to check all the details related container like path,network,ip,name,etc
+14. docker container log container_name/id -- To check the container logs
+15. docker container stats -- To check the CPU/Memory etc information of the containers
+16. docker container top container_name/id -- to check the process of container
+17. docker container rename container_name/id new_name -- It is used to rename the container name
+***
+## docker container life
+
+- When we run any os let's say ubuntu with the docker run command and then check with the 'docker ps -a' command it will show into the exceed state because 
+  unlike VM containers are not meant to host the OS, as it meant to run any specific task or process such as to host the instance of a web server or an application or a DB, once the task will be done it will get exceeded.
+
+- Containers only leave as long as the process inside it is alive, if the service inside it is stopped or crashed then the container will get stopped or 
+  exceeded. This is why when you run the container with Ubuntu image it will stop immediately as inside it there is not any process is running by default
+
+- If an image like ubuntu is not running by default then we can instruct the docker to run the process with a docker run command, for example, we can run 
   the sleep command for 5 sec as below -
 
   docker run ubuntu sleep 5
@@ -111,22 +132,48 @@
   docker attach container_id/name
 
 ### Detach mode -
-- Detach mode is used to run any app or process in background so when the process is running on same time we can also do the another task.
+- Detach mode is used to run any app or process in the background so when the process is running at the same time we can also do another task.
   
   docker run -d kodekloud/simple-webapp
 
-- we need to use the '-d' with docker run command to run any process or image in background.
+- we need to use the '-d' with the docker run command to run any process or image in the background.
 
 ***
 ## Tag
 
-- If we want to run any container with some specific things let's say with specific version we need to tag that with container.
+- If we want to run any container with some specific things let's say with a specific version we need to tag that with the container.
   
   docker run redis:4.0
 
-- here we are running redis image with it's older version 4.0. If we are not mentioning any tag docker by default run any process or image with the 
+- here we are running Redis image with its older version 4.0. If we are not mentioning any tag docker by default run any process or image with the 
   latest tag.
-- As a used we can find all the supported tag and version into docker hub. Each version has a short and long tag.
+- As a user, we can find all the supported tags and versions in the docker hub. Each version has a short and long tag.
 
 ***
-## Standerd input - stdin
+## Inspect Container
+
+![inspect_container](https://user-images.githubusercontent.com/131476637/236749851-6f5b280c-82f4-4cad-a509-a193728ce2e3.png)
+
+- We need to run 'docker container inspect container_name/id' in this case we check for Ubuntu and will see all the details related to 
+  ubuntu we can see as shown in the above image.
+
+***
+
+## What going on inside the container
+
+- We can check the logs of the container by using the command 'docker container log container_name/id'.
+- We can check the process of the particular container by command 'docker container top container_name/id'.
+- Also if we have multiple instances and if we want to check the stats of it we can run the command 'docker container stats'.
+
+***
+## Standard Input - stdin
+
+***
+
+## Port Mapping
+
+![port_maping](https://user-images.githubusercontent.com/131476637/236807720-43b43d6a-49fa-464c-a0bc-fc930a40949d.png)
+
+
+
+***
