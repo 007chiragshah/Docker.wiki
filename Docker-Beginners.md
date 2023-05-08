@@ -104,6 +104,13 @@
 15. docker container stats -- To check the CPU/Memory etc information of the containers
 16. docker container top container_name/id -- to check the process of container
 17. docker container rename container_name/id new_name -- It is used to rename the container name
+18. docker container wait container_name/id -- This will wait container to stop and once it stops it will give you the exit status of that container
+19. docker container kill container_name/id -- This will kill the container
+20. docker container pause container_name/id -- This will pause the container, same verify by checking the status and once it pause you can not access it 
+                                                from browser
+21. docker container unpause container_name/id -- it's viceversa of docker pause
+22. docker container praun -f -- This will delete all the containers which are not in use, -f is used to give by deault yes to permission
+23. docker container port container_name/id -- it will give you the information of the port of that perticular container.
 ***
 ## docker container life
 
@@ -174,6 +181,33 @@
 
 ![port_maping](https://user-images.githubusercontent.com/131476637/236807720-43b43d6a-49fa-464c-a0bc-fc930a40949d.png)
 
+- When we run the containerized web app we can see that server is running but how the user will access the application? Forex, if my-app is listening on 
+  port 5000 so I can access the app on port 5000 but what ip I need to access it from a web browser?
 
+- We need to use the IP of the docker container, as every container gets the IP assigned by default and in this case IP is 172.17.0.2.
+
+- This is the internal IP but it is only accessible within the docker host by simply writing in the browser - http://172.17.0.2:5000
+
+- Users outside of the network is not able to access this IP. For this, we need to use the IP of the docker host which is 192.168.1.5 in this case but 
+  for this, we also need to bind the port of the inside docker container to the free port of the docker host.
+
+- for example, if we need to use the free port 5000 of the docker host then we need to bind that port with the port 80 of the container using '-p' option 
+  in the run command, so all the requests on port 5000 will be diverted to port 80.
+ 
+  docker run -p 80:5000 kodekcloud/simple-webapp
+
+- In this way, we can bind the multiple instances with the docker host, But we cannot bind the instance on the same port which is already used.
 
 ***
+## Activity with the docker instances
+
+- docker container attach container_name/id
+- docker container stop container_id/name
+- docker container wait container_name/id -- This will wait for container to stop and once it stops it will give you the exit status of that container
+- docker container kill container_name/id -- This will kill the container
+- docker container pause container_name/id -- This will pause the container, same verify by checking the status and once it pause you can not access it 
+                                              from browser.
+- docker container unpause container_name/id -- it's viceversa of docker pause
+- docker container praun -f -- This will delete all the containers which are not in use, -f is used to give by deault yes to permission
+- docker container port container_name/id -- it will give you the information of the port of that perticular container.
+- 
