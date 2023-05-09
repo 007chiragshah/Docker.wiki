@@ -108,9 +108,17 @@
 19. docker container kill container_name/id -- This will kill the container
 20. docker container pause container_name/id -- This will pause the container, same verify by checking the status and once it pause you can not access it 
                                                 from browser
-21. docker container unpause container_name/id -- it's viceversa of docker pause
-22. docker container praun -f -- This will delete all the containers which are not in use, -f is used to give by deault yes to permission
-23. docker container port container_name/id -- it will give you the information of the port of that perticular container.
+21. docker container unpause container_name/id -- it's vice versa of docker pause
+22. docker container praun -f -- This will delete all the containers which are not in use, -f is used to give by default yes to permission
+23. docker container port container_name/id -- it will give you the information of the port of that particular container.
+24. docker create container image_name -- It will create the container only and will see its status as created
+25. docker container diff container_id/name -- It will show what changes happened in that container c= Some file created, A=some file was added,  
+                                              d=some file is deleted
+26. docker container cp source container_id:/dest_path/  -- It will copy the files and folder from the local system to the docker
+27. docker container export container_id/name > my_container.tar  #here you can give any name or path on which you want to save it with '.tar' extension.
+                                                                #here we also can use '-o-' instaed of '>' sign.
+28. docker image import my_container.tar my_container  #here we have imported the tar file and at the end, we have given the name.
+
 ***
 ## docker container life
 
@@ -203,11 +211,49 @@
 
 - docker container attach container_name/id
 - docker container stop container_id/name
-- docker container wait container_name/id -- This will wait for container to stop and once it stops it will give you the exit status of that container
+- docker container wait container_name/id -- This will wait for the container to stop and once it stops it will give you the exit status of that container
 - docker container kill container_name/id -- This will kill the container
 - docker container pause container_name/id -- This will pause the container, same verify by checking the status and once it pause you can not access it 
                                               from browser.
 - docker container unpause container_name/id -- it's viceversa of docker pause
-- docker container praun -f -- This will delete all the containers which are not in use, -f is used to give by deault yes to permission
-- docker container port container_name/id -- it will give you the information of the port of that perticular container.
-- 
+- docker container praun -f -- This will delete all the containers which are not in use, -f is used to give by default yes to permission
+- docker container port container_name/id -- it will give you the information of the port of that particular container.
+
+***
+## Container Create, Container Diff, Copy the file to the container
+
+- docker create container image_name -- It will create the container only and will see its status as created
+- docker container diff container_id/name -- It will show what changes happened in that container c= Some file created, A=some file was added,  
+                                              d=some file is deleted
+- docker container cp source container_id:/dest_path/  -- It will copy the files and folder from local system to docker
+
+***
+## Export/Import The container
+- If we have installed any software or created any docker files in any container and if we need to give that container to anyone we can export it with 
+  tar and can give to anyone
+
+  docker container export container_id/name > my_container.tar  #here you can give any name or path on which you want to save it with '.tar' extension.
+                                                                #here we also can use '-o-' instaed of '>' sign.
+
+- Now if we want to import any container we need to import it as an image with the below command
+  
+   docker image import my_container.tar my_container  #here we have imported the tar file and at the end, we have given the name.
+
+***
+## Image from running container
+
+- If we want to create an image from a running container we can do that by using the below command
+
+  docker container commit --author "Chirag Shah" -m "This is test commit" container_id Image_name
+
+- Explanation
+  1. docker container commit -- It is used to create an image
+  2. --author -- this is used to provide the author's name beside it, it's an optional
+  3. -m -- this is used to give the message
+  4. container_id  -- provide the container id from which we want to create an image
+  5. Image_name -- provide an image name you want to give
+
+- once it is done you can check by first deleting that running container then creating a container and entering into that container and checking.
+
+***
+## How to push image on docker hub, image tag, image pull, docker login
