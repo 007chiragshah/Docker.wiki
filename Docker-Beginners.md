@@ -85,10 +85,10 @@
  8. docker images -- This command will list out all the images.
  9. docker rmi image_name/id  -- This command will remove the image permanently.
 10. docker run -it ubuntu /bin/bash  -- It will land you into the container
-    Note: if you want to come out from the container and want that container runs in the background then you can pres 'ctrl+pq', it will 
+    Note: if you want to come out from the container and want that container runs in the background then you can press 'ctrl+pq', it will 
           take you out of the container but it will still run in the background 
 
-## New way of running the commands
+### New way of running the commands
 - As there were lots of docker commands so they have made the directory for commands which you can see by the 'docker --help' command
 
 ![docker_command](https://user-images.githubusercontent.com/131476637/236745356-a684a144-1d9e-4a7e-b36c-4f864e01d2b2.png)
@@ -118,7 +118,11 @@
 27. docker container export container_id/name > my_container.tar  #here you can give any name or path on which you want to save it with '.tar' extension.
                                                                 #here we also can use '-o-' instaed of '>' sign.
 28. docker image import my_container.tar my_container  #here we have imported the tar file and at the end, we have given the name.
-
+29. docker image rm -f image_name  -- Remove the image 
+30. docker image ls --formaat '{{.ID}} , {{.Repository}} - {{.Tag}}'  -- To get the formatted output
+31. docker container commit --author "Chirag Shah" -m "This is test commit" container_id Image_name  -- To get the image from running container
+32. docker image save image_name > image_name_you_want_to_give.tar  #to save the image in local system
+33. docker image load < image_name.tar   #To load the image from local system
 ***
 ## docker container life
 
@@ -257,3 +261,116 @@
 
 ***
 ## How to push image on docker hub, image tag, image pull, docker login
+### Docker pull with tag
+- To check if the image is officially available or not on the docker hub you can simply log in to the docker hub, search the image name then go into that 
+  the image you can see the details below
+
+![Image_on_docker_hub](https://github.com/007chiragshah/Docker/assets/131476637/189ae577-300b-48c0-b564-cdf939d68946)
+
+- You can see that we can see the pull command for that image, the Supported version of that image, etc
+- Command: docker pull ubuntu:18.04   --Here we have used the 18:04 as a tag because by default it will pull the latest one so tag will used for this
+
+### How to give the tag to the image
+- You can tag the image by using the below command
+- command: docker image tag image_name account_name/tag_name
+- Explanation - 
+  1. docker image tag -- this command used to tag the image
+  2. image_name - give the image name you want to tag
+  3. account_name - account name of you docker hub account
+  4. tag_name - Give any name you want to give as a tag
+
+### Push Image to Docker Hub
+- If you don't find the image you want you can create your image and then push it to the docker hun for making it publically available.
+- First, you need to log in to the docker hub by below command -
+- command: docker login
+- Once you run the above command it will ask you for the username and password
+- once you successfully log in then run the below command to push your image
+- command: docker push 007chiragshah/tag_image_name
+
+![docker_push](https://github.com/007chiragshah/Docker/assets/131476637/ad9a3bd7-e38b-48d4-859c-b5d26536c651)
+
+- As you can see in the above image our image is successfully pushed to the docker hub
+- Same you can varify by login to hub.docker.com
+
+***
+## Play With Image
+### formatted output
+- We can format the output we want by using the format in the docker command
+  command: docker image ls --formaat '{{.ID}} , {{.Repository}} - {{.Tag}}'
+- Explanation:
+  1. --formate is used to format the output
+  2. Here we need to mention the details we need in output in {{.Column_we_want}} between ''
+  3. Separator we can use any here I have used 2 between the first two columns ',' and between the 2nd and third '-'
+
+  ![formate_image](https://github.com/007chiragshah/Docker/assets/131476637/8f601623-8c89-4c27-b613-58c6404eef4f)
+
+### History of the image
+- We can get the history of the image by the below command
+  command: docker image history Jenkins
+  
+  ![history_image](https://github.com/007chiragshah/Docker/assets/131476637/a1951f95-5c54-4f85-89bd-c65a1ddf2fc5)
+
+ ### Untag and remove the image
+- We can untag and remove the image by the below command
+  docker image rm -f image_name
+  #or docker rmi image:tag
+
+***
+## Docker save/docker load 
+- To save and load the image use the below command
+  docker image save image_name > image_name_you_want_to_give.tar  #to save the image in the local system
+  docker image load < image_name.tar   #To load the image from the local system
+
+***
+## Difference between Export & save and Import & Load
+- The main difference between save and Export is when we say docker image save without mentioning the tag it will save all the images of the same name, 
+  let's say we have downloaded an Ubuntu image with different versions 18.04, 20.04, etc so when we run the command 'docker save ubuntu' instead of  
+  'docker saves ubuntu:18.04' or any specific version will save all the files with the name ubuntu. When we run the command 'docker container import 
+  container_name/id it will only save the data of the image they made off.
+- The vice versa for Import & load.
+
+***
+## Dockerfile, Docker Image, and Layered Architecture of Docker
+
+### Dockerfile
+- Dockerfile is a text file written in a specific format that a docker can understand if is an instruction and argument format.
+- Dockerfile should be saved as 'Dockerfile.
+
+![DockerFile](https://github.com/007chiragshah/Docker/assets/131476637/208ffba3-dc42-4ba8-b8de-8ebf45738552)
+
+- As you can see in the docker file everything on the left is an instruction. Each of these will instruct the docker to perform some specific actions 
+  while creating the image.
+- Everything on a right is an argument of that instruction.
+- Every docker image is the base of another image, it is either the OS image or the image which is created before. We can find the official releases of 
+  the OS on the docker hub.
+- It's important to note that every docker file must start with the From instruction. The run will instruct the docker to run particular command to those 
+  base images. So the apt will get updated and install all the dependencies.
+- Copy will copy the code from the local system to the docker image.
+- Entrypoint allows us to specify the command that will be run on the ### image of a container.
+
+### Docker Image
+
+- In this case, we will go to containerize an application which is a simple web app that we have built.
+- Before creating the image first we need to understand what we are containerizing or what application we are creating an image for & how the app is 
+  built.
+
+![My_Own_Image](https://github.com/007chiragshah/Docker/assets/131476637/cc0435c4-1fad-44ab-ab16-8c84f94cb3b4)
+
+- Need to write down the steps requires in a command order.
+- Image for a simple web application.
+- Steps: 1. OS - Ubuntu
+         2. Update apt repo
+         3. Install dependencies using apt
+         4. Install Python dependencies using pip
+         5. Copy the source code to /opt folder
+         6. Run the web service using the flask command
+- Now we have these instructions so based on this we will create a docker file named Dockerfile.
+- Once the file is created then write down the instruction to set up the app.
+- Once it is done, build the docker file by using the docker build command with the docker file as input as well as the tag name.
+  docker build Dockerfile -t chirag/my-web-app
+- This will create an image on your local system. Make sure this image available publically on the docker hub
+  docker push chirag/my-web-app
+
+### Layered Architecture
+
+
