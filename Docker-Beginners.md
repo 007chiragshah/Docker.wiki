@@ -334,7 +334,8 @@
 
 ### Dockerfile
 - Dockerfile is a text file written in a specific format that a docker can understand if is an instruction and argument format.
-- Dockerfile should be saved as 'Dockerfile.
+- Dockerfile should be saved as 'Dockerfile', this is because if you save the file with any other name you need to specify that name while building the 
+  image with the flag '-f' but with this name you no need to mention that as docker will automatically search for this file.
 
 ![DockerFile](https://github.com/007chiragshah/Docker/assets/131476637/208ffba3-dc42-4ba8-b8de-8ebf45738552)
 
@@ -358,19 +359,110 @@
 
 - Need to write down the steps requires in a command order.
 - Image for a simple web application.
-- Steps: 1. OS - Ubuntu
-         2. Update apt repo
-         3. Install dependencies using apt
-         4. Install Python dependencies using pip
-         5. Copy the source code to /opt folder
-         6. Run the web service using the flask command
+- Steps: 
+    1. OS - Ubuntu
+    2. Update apt repo
+    3. Install dependencies using apt
+    4. Install Python dependencies using pip
+    5. Copy the source code to /opt folder
+    6. Run the web service using the flask command
 - Now we have these instructions so based on this we will create a docker file named Dockerfile.
 - Once the file is created then write down the instruction to set up the app.
 - Once it is done, build the docker file by using the docker build command with the docker file as input as well as the tag name.
-  docker build Dockerfile -t chirag/my-web-app
-- This will create an image on your local system. Make sure this image available publically on the docker hub
+  docker image build -f dockerfile_name -t app_name path_of_directory
+  Ex - docker image build -f Ubuntu_file -t my-webapp .  -- For different docker file names, here '.' is saying the current directory
+  Ex - docker image build -t my-app .   -- For the docker file name as 'Dockerfile', here '.' is saying the current directory
+- This will create an image on your local system. Make sure this image is ### available publically on the docker hub
   docker push chirag/my-web-app
 
 ### Layered Architecture
 
+![Layered Architecture](https://github.com/007chiragshah/Docker/assets/131476637/802a85b6-74d3-4760-8cb2-6dc6a98ad1b9)
 
+- We have specified the instruction in a docker file, so while creating the image each instruction will create the layer in the image with just a change 
+  from the previous layer.
+- Each layer is followed by another layer and only stored the changes from the previous layer. The same is specified in the size as well.
+- We can see all this we run the docker history command followed by the image name as shown in an image.
+
+### Docker build output
+
+![Docker_Build_output](https://github.com/007chiragshah/Docker/assets/131476637/4181c476-17d5-46d6-8bb9-128019a97106)
+
+- When we run the docker build command we could see that it creates various steps in the output of each task.
+- All the layers build the cache so the layered architecture will help you to start from that particular step from it fails in case or also if you add 
+  the new steps you no need to start all over again, it just updates the newly added steps.
+
+### Failure
+
+![failure](https://github.com/007chiragshah/Docker/assets/131476637/afb0091f-18fe-4240-bc6b-ca7b38a97c3a)
+
+- For example, if we run the docker file and it fails at layer 3 and once we fixed the issue and restart then it will run the build from layer 3 by 
+  getting the information from the cache, so it will run the build where it failed.
+- Same is true if you want to add some additional tasks to your docker file.
+- This way rebuilding your image is faster as docker doesn't have to build all over again.
+- This will be helpful when you update your source code as it may change more frequently, so only layers above the updated layer need to be built.
+
+***
+## Dockerfile (Label, Run, Env, Workdir)
+- We can mention the label in the docker file like name, email, any information etc as shown in the below image.
+
+![dockerfile_label](https://github.com/007chiragshah/Docker/assets/131476637/7bcc23b7-2b71-47d4-8e76-0a65c6555c0a)
+
+![Inspect_Label](https://github.com/007chiragshah/Docker/assets/131476637/21cada8d-8764-4423-b523-c2065389dfda)
+
+- Once we are done then save the file then build the image and then inspect the image then you can see the labels in inspect output as below.
+- We can also assign the environment variable in the docker file. The benefit of environment variable is we can change the value by runnig the docker run 
+  command with '-e' flag without opening the file.
+
+![Environment_variable](https://github.com/007chiragshah/Docker/assets/131476637/1e7395b8-8857-474a-b070-e491437d7c08)
+
+- We can check the environment variable by running the command 'env' in the container host.
+- We can change the working directory by using 'WORKDIR /directory_name' in the docker file, by default Working directory is root.
+
+***
+## CMD v/s Entry Point
+
+### CMD
+
+- Let's take a simple scenario, say we have to run the docker container from the Ubuntu image.
+- When we run the docker run ubuntu command, it will run ubuntu and exceeds immediately. It is because the container not meant to host the OS, it meant 
+  to host some app, processes, etc.
+- Container leaves as long as the process leaves in it, once the process stops or exceeded inside the container, the container will exceed too.
+- So when you check the docker file of the nginx so you can see there is a process defined with the command as shown in the below image.
+- It is CMD["nginx"] for nginx and CMD["mysqld"] for mysql.
+
+ ![CMD_in_Dockerfile](https://github.com/007chiragshah/Docker/assets/131476637/b2863ccc-9e1a-4e11-8c51-2c5bad5d1546)
+
+- Now what we will try to do is run the plain Ubuntu image in which you can see that CMD["bash"] for this file.
+- Now bash is not really a process like a web server or a DB server, it is a shell that listens to the input from the terminal so when it's not find the 
+  terminal exceeds.
+- Now what if we want to change the command from bash to "sleep 5" then we can do it as "docker run ubuntu sleep 5" where sleep 5 is the new command but 
+  this way we cannot store the command permanently.
+- So we will create our own image as below -
+
+  ![CMD_Image](https://github.com/007chiragshah/Docker/assets/131476637/38029740-91bb-48b2-a224-238c737e8ad7)
+
+- Now we will build and run the image file & it will give the same result as "docker run ubuntu sleep 5".
+- As shown in the image we can write the command in 2 ways. This command is in JSON format so remember that the first parameter always be executable in 
+  this case it is "sleep".
+
+### Entry point
+- Now what if we want to change the seconds for sleep from 5 to 10 then we need to run "docker run ubuntu-sleeper sleep 10" as shown in the image but it 
+  will be awkward as for the sleeper image we need to mention the whole command "sleep 10" What if we only need to write it as "docker run ubuntu 10".
+- This is the place where the entry point comes to the picture. So we can write in a docker file as shown in the below image
+
+  ![docker_entry_point](https://github.com/007chiragshah/Docker/assets/131476637/7ebbfa26-e321-471c-b1e3-b26496774d04)
+
+- So this is the difference between CMD and Entrypoint, In CMD when we run the image with an additional command it will change the whole from "sleep 5" 
+  to "sleep 10" while with the entry point, only the operand needs to change and will add a new operand with the command "sleep".
+
+### Entrypoint and CMD
+
+- What if in the entry point if the user runs the command as 'docker run ubuntu' means without operand then we will get an error in this case we need to 
+  specify both 'Entrypoint" and "CMD" in the docker file. So if the user missed mentioning the operand while running the docker run command it will take 
+  the value from CMD and will add to the command from Entrypoint.
+
+  ![Entry_With_CMD](https://github.com/007chiragshah/Docker/assets/131476637/bc9a7feb-fe18-4e5c-a8df-c21f053ac362)
+
+- If we specify the operand while running the docker run command then it will overwrite the CMD value. But remember to make this happen we need to 
+  mention Entrypoint and CMD in JSON format.
