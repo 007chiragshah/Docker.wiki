@@ -621,8 +621,21 @@
   reboot.
 - The right way to use the container name and all containers in the docker can resolve each other by using their names.
 - Docker has a built-in DNS server that helps containers to resolve each other by their names.
+- DNS is by default enabled in customer-created networks.
 - By default DNS server will run on a 127.0.0.11
+
+### Network connect/disconnect
+- When we create the container by default it is attached to one network which is a bridge. 
+- So now I have created one customer network named test and I want that container also attach to this network.
+- So we can connect or disconnect the network as below:
+  docker network connect network_name container_id
+  docker network disconnect network_name container_id
 
 ### How does docker implement networking?
 - One technology behind it that cover the container isolated within the host. Docker uses the network namespace that creates a separate namespace for 
   each container & then it uses the virtual ethernet pairs to connect containers together.
+
+### Network rm and prune
+- We can remove and prune the network but take note that we can only remove and prune the network which customer networks.
+  docker network rm network_name  --- Removes that particular network
+  docker network prune -- Removes all the custom networks
