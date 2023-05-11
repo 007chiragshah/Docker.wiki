@@ -124,10 +124,11 @@
 32. docker image save image_name > image_name_you_want_to_give.tar  #to save the image in local system
 33. docker image load < image_name.tar   #To load the image from local system
 34. docker image build -t image_name Path_Dockerfile -- This command is to build an image from docker file
-35. docker volume create Vol_name_want_create -- It will create the volume
-36. docker volume inspect -- to check the details of that volume
-37. docker image tag image_name account_name/tag_name  --To give the tag name
-38. docker image history jenkins -- to check the history of that image
+35. docker image tag image_name account_name/tag_name  --To give the tag name
+36. docker image history jenkins -- to check the history of that image
+37. docker volume create Vol_name_want_create -- It will create the volume
+38. docker volume inspect -- to check the details of that volume
+39. docker run container_name network_name'  -- To change the network
 ***
 ## docker container life
 
@@ -558,16 +559,70 @@
   docker run \ --mount type=bind,source=/data/mysql,target=/var/lib/mysql  mysql
 
 ### Storage Drivers
-- Docker uses storage drives to enable layerd architecture. It is responsible for copying, moving files, maping voumes, etc.
-- One of the common storage drivers are:
+- Docker uses storage drives to enable layered architecture. It is responsible for copying, moving files, mapping volumes, etc.
+- One of the common storage drivers is:
   1. AUFS, 
   2. ZFS, 
   3. BTRFS, 
   4. Device mapper,
   5. Overlay
   6. Overlay2
-- The selection of this storage drivers are dependent on the undeline OS is used. For example, for ubuntu default storage driver is AUFS whre as this storage driver is not available on other OS like fedora, cent os. In that Device mapper is the better option.
-- Docker will choose best storage driver avalibility besed on the operating system.
-- Different storage drives also provide defferent performance, stability, characteristics.
+- The selection of these storage drivers is dependent on the underline OS used. For example, for Ubuntu default storage driver is AUFS whre as this storage driver is not available on other OS like Fedora and cent os. In that, Device-mapper is the better option.
+- Docker will choose the best storage driver availability based on the operating system.
+- Different storage drives also provide different performance, stability, and characteristics.
 
 ***
+## Networking
+
+![default_network](https://github.com/007chiragshah/Docker/assets/131476637/e2a80159-c8c6-4469-8e9f-aead45e04245)
+
+- By default, there are 3 networks in docker: 1. Bridge Network, 2. Host NEtwork, and 3. None Network.
+- When we create the docker container it creates the by default 3 networks mentioned above.
+- By default containers are attached to the bridge network, which can get by 'docker run container_name' command and if we want to change the network we 
+  can do it by running 'docker run container_name network_name'.
+
+### Bridge Network:
+- It is a private internal network created by docker on the host. All containers are attached to this network by default.
+- All the containers get the internal IP in the range of 172.17.0. series.
+- So the containers which are assigned to the same network can access each other by calling their internal IP if required.
+- To access any of these containers from outside the network map the port of this container to the port of the docker host as we have seen in port 
+  mapping.
+
+### Host Network:
+- Another way to access the container externally is to associate the container with the host network.
+- This takes out any network isolation between the docker host and the docker container. Meaning if we run the web app on port 5000 then it will be 
+  accessible on the same port externally automatically without requiring any port mapping as the web container uses the host network.
+- It also means that unlike before you cannot run multiple applications on the same host as the ports are common for container and host.
+
+### None Network:
+- With this network containers are not attached to any network and not be able to access the other container and external network as well. 
+
+### User-Defined Network:
+- Default network containers are having the IP series 172.17.0, so all containers are associated with the default network and able to communicate with 
+  each other.
+- But what if we want to isolate the networks as 2 containers are on the 172.17 series and the other 2 are on the 182.18 series as by default docker only 
+  creates one internal bridge network.
+- We can create our own internal network by command 'docker network create -d bridge -subnet 182.18.0.0/16 custom-isolated-network'
+ 
+ ![user_defined_network](https://github.com/007chiragshah/Docker/assets/131476637/57fda8fd-d665-44bf-887c-0a6b50ca7280)
+
+- Now run the 'docker network ls' command to list all the networks.
+
+### Inspect Network:
+- We can inspect the network by using the command 'docker inspect network network_name'.
+
+### Enable DNS:
+- Containers can also reach each other by using their names.
+- For example, mysql and the webserver are running on the same node.
+
+  ![DNS](https://github.com/007chiragshah/Docker/assets/131476637/1ecb177a-506e-45be-bd6a-e42c72475088)
+
+- One way to connect the containers is by using their IP but it's not ideal as it is not guaranteed that the container will get the same IP on the system 
+  reboot.
+- The right way to use the container name and all containers in the docker can resolve each other by using their names.
+- Docker has a built-in DNS server that helps containers to resolve each other by their names.
+- By default DNS server will run on a 127.0.0.11
+
+### How does docker implement networking?
+- One technology behind it that cover the container isolated within the host. Docker uses the network namespace that creates a separate namespace for 
+  each container & then it uses the virtual ethernet pairs to connect containers together.
