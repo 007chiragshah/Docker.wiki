@@ -530,5 +530,44 @@
 - What if the container gets crashed or destroyed then all the modifications we did, the temp files all the data will also be gone.
 
 ### Volumes
+- To persist the data we need to do the mapping of the volume.
+- Suppose we are running the mysql and after some work the container got crashed then our data also will lost, so what we need to do is to map the mysql 
+  directory with the directory of the local host.
+- To do so we first need to create the mysql_volume directory with the help of "docker volume create" command.
+  docker volume create data_volume
+- Then we can mount the sql directory.
+  docker run -v data_vol:/var/lib/mysql mysql
+- So the data which is in /var/lib/mysql will same replicate to data_vol so if the container got trashed our data will be safe.
+  
+ ![volume](https://github.com/007chiragshah/Docker/assets/131476637/7bf59e00-f9eb-4a5d-a361-988f1213d2d3)
 
+- There is 2 types of maping: 1. Volume Maping and 2. Bind Maping
+  
+  1. Volume Maping:
+    - What if we didn't run docker volumer create command and directly run the volume maping command then docker will automatically create the directory 
+      and mount it unde /var/lib/docker/volume and map it with mysql.
+    - This is called volume maping as it will mount the mysql with the default volume.
 
+  2. Bind Maping:
+    - If we don't want to map the mysql with the default directory and want to map it will directory from any other location then we need to provide the 
+      complete path with 'docker mount -v' command. 
+    - This is called bind maping as we can map the directory from any location with the mysql.
+
+- Now days '-v' is becaoume the old way to mount the directory, now '--mount' option is in use as it will give you the proper keys=value format while 
+  mounting the volume.
+  docker run \ --mount type=bind,source=/data/mysql,target=/var/lib/mysql  mysql
+
+### Storage Drivers
+- Docker uses storage drives to enable layerd architecture. It is responsible for copying, moving files, maping voumes, etc.
+- One of the common storage drivers are:
+  1. AUFS, 
+  2. ZFS, 
+  3. BTRFS, 
+  4. Device mapper,
+  5. Overlay
+  6. Overlay2
+- The selection of this storage drivers are dependent on the undeline OS is used. For example, for ubuntu default storage driver is AUFS whre as this storage driver is not available on other OS like fedora, cent os. In that Device mapper is the better option.
+- Docker will choose best storage driver avalibility besed on the operating system.
+- Different storage drives also provide defferent performance, stability, characteristics.
+
+***
