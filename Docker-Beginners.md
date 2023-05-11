@@ -123,6 +123,11 @@
 31. docker container commit --author "Chirag Shah" -m "This is test commit" container_id Image_name  -- To get the image from running container
 32. docker image save image_name > image_name_you_want_to_give.tar  #to save the image in local system
 33. docker image load < image_name.tar   #To load the image from local system
+34. docker image build -t image_name Path_Dockerfile -- This command is to build an image from docker file
+35. docker volume create Vol_name_want_create -- It will create the volume
+36. docker volume inspect -- to check the details of that volume
+37. docker image tag image_name account_name/tag_name  --To give the tag name
+38. docker image history jenkins -- to check the history of that image
 ***
 ## docker container life
 
@@ -445,6 +450,7 @@
 - Now we will build and run the image file & it will give the same result as "docker run ubuntu sleep 5".
 - As shown in the image we can write the command in 2 ways. This command is in JSON format so remember that the first parameter always be executable in 
   this case it is "sleep".
+- Make a note that if we have written two CMD commands in Dockerfile then the last will be executed and the first will be run and exceeded immediately.
 
 ### Entry point
 - Now what if we want to change the seconds for sleep from 5 to 10 then we need to run "docker run ubuntu-sleeper sleep 10" as shown in the image but it 
@@ -466,3 +472,63 @@
 
 - If we specify the operand while running the docker run command then it will overwrite the CMD value. But remember to make this happen we need to 
   mention Entrypoint and CMD in JSON format.
+
+***
+
+## Expose ports in Dockerfile
+
+- We can directly expose the ports of services within the docker file as below-
+  EXPOSE 80
+- So by mentioning this in the docker file it will expose that port on you machine port so whenever we make the request on the machine port it will redirect 
+  it to the container.
+- For example, the port is exposed on Machine's port 32789, so when we make a request for ssh on port 32789 it will land you in the container.
+- We can expose the multiple ports by space separated as below
+  EXPOSE 80 22
+
+***
+## Docker Storage
+### File System
+- First, we understand the file system of the docker container.
+- A new installed container creates the folder architecture at /var/lib/docker.
+- We have multiple folders in it like aufs, container, images, etc. where it stores all the data by default like all files related to container will 
+  stored in the container, all files related to images are stored in the image folder.
+- Any volume created by the docker container will created under the volume folder.
+
+### Layered Architecture
+   
+![storage](https://github.com/007chiragshah/Docker/assets/131476637/c2d324b6-ed74-4c2c-9523-74110fb84949)
+
+- We have specified the instruction in a docker file, so while creating the image each instruction will create the layer in the image with just a change 
+  from the previous layer.
+- Each layer is followed by another layer and only stored the changes from the previous layer. The same is specified in the size as well.
+- We can see all this we run the docker history command followed by the image name as shown in an image.
+- We have one app and layers are created as you can see in the image, now if we create the another image same as the previous one with just a change of 
+  the source code then when we build the image it will not create the first 3 layers as it is the same as the previous one and only creates the last 2 
+  layers, where we made the changes, are the source code and entry point. Same you can verify its memory size as shown in the image.
+- This way images are built fast and also save disk space.
+- Same will be helpful when we rebuilt the application, it will use the previous layers and will built only updated layers.
+
+ ![Image_Container_Layers](https://github.com/007chiragshah/Docker/assets/131476637/a60b3ae9-07ec-4196-b910-4b9a911f1056)
+
+- Image layers are created when we first run the docker built command to create an image. Once we built the image completely we cannot modify anything in 
+  it as it is readable layers only and if we want to make some changes we need to rebuild the image./
+- When we run the 'docker container run' commands based on that image then it will create the new layers called container layer above the image layers 
+  and this layer is readable and writable.
+- It stores the data of the container such as log files used by the app, temp files used by the container, and any file which is modified by the user.
+- The life of this layer is until the container lives when the container destroys the data of this layer and the layer itself gets destroyed.
+- Same image layer is shared among the different container which is created from that image. When we create any file say temp.txt in the container it 
+  will be stored in the container layer.
+- As discussed earlier the image layer is readable only and the source code is part of the image layer so what if want to make the change in the source 
+  code of that image layer which is shared among the different containers is this possible ???? and the answer is yes when we make any changes in the 
+  source so before saving the container creates a copy of it and stored it in the container layer so the modified source code is saved in the container 
+  layer and it is called copy on write mechanism.
+  
+  ![copy_on_write](https://github.com/007chiragshah/Docker/assets/131476637/1c02164c-5c74-4324-b631-e77aa3fd0e9b)
+
+- The image layer is readable only so we cannot make any modifications in the image layer so it will remain the same all the time until we rebuild the 
+  image.
+- What if the container gets crashed or destroyed then all the modifications we did, the temp files all the data will also be gone.
+
+### Volumes
+
+
