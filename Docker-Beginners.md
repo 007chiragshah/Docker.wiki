@@ -637,5 +637,39 @@
 
 ### Network rm and prune
 - We can remove and prune the network but take note that we can only remove and prune the network which customer networks.
-  docker network rm network_name  --- Removes that particular network
-  docker network prune -- Removes all the custom networks
+  1. docker network rm network_name  --- Removes that particular network 
+  2. docker network prune -- Removes all the custom networks
+
+***
+## Docker Registry
+### Insecure
+- If we created a new image and if we push that image it goes to the docker hub repository by default.
+- If you want that image pushed to the local repository that you have created then it will be available locally.
+- For that you need to create the registry locally or when you run the below command it will automatically create the registry.
+- To achieve that you need to perform below steps:
+  1. pull the image of the registry - 'docker image pull registry'.
+  2. create the container from that registry image and host that container to port 5000 - 
+     'docker container run -d -p 5000:5000 --name simple_registry registry'
+  3. Tag the image with the local IP and port that you want to push to the local registry - 'docker image tag nginx:alpine localhost:5000/nginx:alpine'
+  4. Now push that image as we have tagged it with the local server it will go to the local registry - 'docker image push localhost:5000/nginx
+  5. Now remove the image from docker  - 'docker image rm localhost:5000/nginx'
+  6. Now make internet off and pull the same image from the local registry - 'docker pull localhost:5000/nginx'
+- By default, all that images push and pull from https as it has allowed our local host which is http to push and pull the image from https.
+- We can verify it by tagging and pushing the image with another IP that is not in the range of 127.0.0
+  'docker image tag rabbitmq 199.199.50.192:5000/rabbitmq'
+  'docker image push 199.199.50.192:5000/rabbitmq'
+- Once you run the docker push command it will give you the below error because the IP 199.199.50.192 is not permitted to push/pull image from https:
+  "Get "https://199.199.50.192:5000/v2/": http: server gave HTTP response to HTTPS client"
+- If we want that this IP can also push and pull the images from/to https then we need to make change in configuration.
+- create one 'daemon.json' file at location /etc/docker/
+- Do the below configuration in that json file:
+  {
+      "insecure-repositories" : ["199.199.50.192:5000"]
+  }
+- Once it is done then restart the repository by: 'service docker restart'
+- Start the container of simple_registery again and then try to push the image then you will able to push the image with IP 199.199.50.192 to https ans 
+  The same will be true for pulling the images.
+
+### Secure registry
+- 
+
