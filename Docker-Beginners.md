@@ -671,5 +671,41 @@
   The same will be true for pulling the images.
 
 ### Secure registry
-- 
+- First we need to create the directory as cert in which we will to store the certificates
+- Then run the below opensssl command to create the certificates
+  openssl req  -newkey rsa:4096 -nodes -sha256 -keyout certs/domain.key -x509 -days 365 -out certs/domain.crt
+- press enter for every question just need to give name for fields 'Common Name' for example we have given repo.docker.local.
+- So whoever want to communicate can communicate on this URL.
+- Once it done we will have certs one is domain.key and the other is domain.cert in our certs forlder.
+- Then we need to create one folder 'certs.d' under '/etc/docker/'.
+- Then create another directory with the name we have given while creating certs and bind the port 5000 with it 'repo.docker.local:5000'.
+- Then move the domain.crt from /certs/ to this directory as name 'ca.crt'.
+- Then start the container 'simple-registry'
+- Then run the below command:
+  docker container run -d -p 5000:5000 --name secure_registry -v $(pwd)/certs/:/certs -e REGISTRY_HTTP_TLS_CERTIFICATE=/certs/domain.crt -e 
+  REGISTRY_HTTP_TLS_KEY=/certs/domain.key registry
+- Then make the entry of the IP of your machine in to /etc/hosts for name 'repo.docker.local' to resolve the host.
+- then if you try to push the image without URL 'repo.docker.local' it will give you certificate error.
+- then first tag the image to this URL as: 'docker image tag image_name repo.docker.local:5000/image_name'.
 
+### Docker Registry with Basic Authentication
+- Now the issue whoever has the URL they can directly push the image to that URL as we did not have any authentication as username and password.
+- So will create the username and password and assign it to url repo.docker.local
+- create the directory name 'auth'.
+- Now run the below command to crate the username and password
+  docker container run -entrypoint htpasswd registry -bnB username password >auth/htpasswd
+  Explanation:
+   1. docker container run -- is to run the container
+   2. -entrypoint htpasswd -- We have set the entrypoint as htpasswd so user can enter the username and password as operand
+   3. registry -- Image name from which we are creating the container
+   4. -bnB -- b = run in a batch mode, n = To display the output, B = to store password in encrypted mode, mode is - bcrypt
+   5. In place of username, password you can keep the username and password you want to give
+   6. >auth/htpasswd -- Whichever username and password we give will be stored in htpasswd file under auth as name in plain text and password in bcrypt 
+                        mode.
+- Now need to create registry container by using below command:
+  docker container run -d -p 5000:5000 -v "$(pwd)"/auth:/auth -v "$(pwd)"/certs:/certs -e REGISTRY_AUTH=htpasswd  REGISTRY_AUTH_HTPASSWD_REALM=Registry 
+  Realm" -e REGISTRY_AUTH_HTPASSWD_PATH=/auth/htpasswd -e REGISTRY_HTTP_TLS_CERTIFICATE=/certs/domain.crt -e REGISTRY_HTTP_TLS_KEY=/certs/domain.key 
+  registry
+- Now if you try to push the image it will be failed as we haven't login yet.
+- So use the 'docker login' to login into that registry.
+- Once login done you can able to push the image.
