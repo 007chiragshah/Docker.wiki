@@ -708,7 +708,150 @@
   registry
 - Now if you try to push the image it will be failed as we haven't login yet.
 - So use the 'docker login' to login into that registry.
-- Once login done you can able to push the image.
+- Once login is done you can able to push the image.
 
 ### Docker Compose
+###  Why docker-compose?
+- With docker-compose, we can create the configuration file in .yml format and put the different services and options specific to this to run the 
+  file.
+- Then we can simply run the 'docker-compose up'  command to up the entire application stake.
+- This is easier to implement, run, and maintain as all changes are always stored in the single docker-compose configuration file.
+- However, this is the only application to run the container on a single docker file.
+  ![docker-compose](https://github.com/007chiragshah/Docker/assets/131476637/0f21ac8e-b2aa-4bb9-8b43-e939baaaa025)
 
+### How to install docker-compose?
+- To install the docker-compose we need to run the below commands:
+  curl -SL https://github.com/docker/compose/releases/download/v2.17.3/docker-compose-linux-x86_64 -o /usr/local/bin/docker-compose
+  sudo chmod +x /usr/local/bin/docker-compose
+  sudo ln -s /usr/local/bin/docker-compose /usr/bin/docker-compose
+  docker-compose --version      -- This command is used to verify the docker is installed or not
+
+### How to create yml file?
+- create directory with the project name for which we are writing the yml files.
+- then run 'vim docker-compose.yml' to make the configuration in the yml file, Below is the simple yml file configuration.
+  Version: 3
+    service:
+      webapp1:
+        images:nginx
+        port:
+          - "8000:80"
+- Then simply run the 'docker-compose up' command to make the all app stake up.
+- Then we can check the container status by the 'docker container ls' command and we can see that port mapping and network creation are also done as in 
+  docker we need to run a separate command for the port mapping.
+- As we have not mentioned volume creation in yml file that's why volume is not created.
+- Now we will create the yml file for 2 different applications as below:
+  Version: 3
+    service:
+      webapp1:
+        images:nginx
+        port:
+          - "8000:80"
+      webapp2:
+        image:ubuntu
+        port:
+         - "8081:80"
+- Then run the simple 'docker-compose up' command to make the entire app up.
+- As you can see when we run the docker-compose up command it only creates the 2nd application which we have added additionally. So take note that 
+  docker-compose always creates additional services not create the whole services again.- 
+- Prefer to make the yml file with the name docker-compose.yml file as you can run the 'docker-compose up' command it will look for the docker- 
+  compose.yml file and if you have created yml file with any other name then it will give the error. So if you are creating the file with another name 
+  then need to mention that file name while running the up command with flag -f as the 'docker-compose -f file_name.yml up' command.
+
+### docker-compose basic commands
+- Same as docker we can see the commands for docker-compose as 'docker-compose --help'.
+ 1. docker-compose up   -- to up the entire application. with -d flag it will up in the backend
+ 2. docker-compose down  -- to down the entire application
+ 3. docker-compose create -- To create the container but it will only create the container but not create a network, so if you run this command you will 
+                            get the warning: the create command is deprecated. Use the up command instead with the --no-start flag 
+ 4. docker-compose rm  -- to remove the container, but before removing make sure the container is not running. It only removes the container but network 
+                         remains as it is.
+ 5. docker-compose start  -- to start the stop or created container
+ 6. docker-compose stop   -- to stop the running container.
+ 7. docker-compose ps  -- it will list all the docker containers.
+ 8. docker-compose pause/unpause -- to pause/unpause the docker-compose containers.
+ 9. docker-compose kill -- This will kill the process of the container so the container will get exceeded
+10. docker-compose port container_name port_num  -- To check the port mapping
+11. docker-compose log -- it will display all the logs, with '-f' flag you will get the logs as it starts coming 'docker-compose -f'
+12. docker-compose exec webapp ls -- This will execute the command in the running container. here command is 'ls'
+13. docker-compose run webapp ls -- This will create the new container and run the ls command in it and then container get exceeded.
+14. docker-compose restart  -- This will restart the container
+15. docker-compose images -- to list out the images
+16. docker-compose pull -- It will pull the images of docker-compose
+17. docker-compose scale service_name=scale_val -- it will create the numb of service as scale_val and you can scale multiple app by space seperated
+    ex -- docker-compose scale web_app1=4 webapp2=2  -- so it will create total 6 containers.
+18. docker-compose top -- it will list out the running processes
+
+### docker bind mount
+- The bind mount is the same as we are doing in the docker which will bind the docker-compose container's directory to the docker host directory which 
+   will be created at any location.
+- To do bind mount in the docker-compose file we need to mention the below configuration in the yml file. 
+  volumes:
+      - ./ot/:/usr/local/apache2/htdocs/  -- here '.' is referred current directory.
+
+### Links
+ ![votting_app](https://github.com/007chiragshah/Docker/assets/131476637/f5b7aeff-6162-47b1-84a6-db5412e9eea7)
+
+- Let's take an example of a simple voting app that has multiple services like Python, redis, .net, PostgreSQL, nodejs as shown in the image.
+- Now if we run these apps individually they will run successfully but when we try to access it from browser it will give an server error as we haven't 
+  merge them together.
+- As we haven't told the voting app to use the particular reddis server as there are so many reddis apps running, we have not told the resulting app to 
+  use the pgsql database as shown in the below image.
+  
+  ![docker_run_without_link](https://github.com/007chiragshah/Docker/assets/131476637/5066876a-0268-4394-af09-de576ea20c59)
+
+- To do so we need to use the '--links' flag to link it together in the docker run command and also if we are creating the docker-compose.yml file then 
+  in that file as below.
+  
+  ![with_links](https://github.com/007chiragshah/Docker/assets/131476637/75b8610a-a63e-4128-9950-6e6704963e04)
+
+  docker run -d --name=vote -p 5000:80 --line redis:redis voting_app
+  Explanation: docker run -d -- to run the container in the backend
+               --name =vote    --- to give the name of the container
+               -p 5000:80  --- bind the port 5000 of the docker host to the container port 80
+- This command will make the entry of the redis into the voting app host file with its internal IP 172.17.0.2 as shown in the image.
+- Same we can make the k=links between other apps. These is the commands for the docker, now we can do the same in yml file as shown in the below image.
+  
+  ![docker-compose_lin](https://github.com/007chiragshah/Docker/assets/131476637/ec71ad7e-e2a1-4a69-aa45-74533ee97b6b)
+
+- As shown in the image we will use the container name same we used while running the docker run command & create the key under these items specify with 
+  Its image name as key is the image:value pair.
+- Then we created the property named port and mentioned the port under this property which we are going to use. And then finally provide the links under 
+  the property name link, then runs the 'docker-compose up' command to bring the entire app up.
+
+### docker-compose build
+  ![docker_build](https://github.com/007chiragshah/Docker/assets/131476637/b29201fc-6b71-455a-8b47-e5ad93cc1eee)
+
+- When we make the docker-compose file we assume that all the images are already built.
+- out of the 5 different components in the voting app 3 of them redis & postgres images which are already available on the docker hub but the remaining 
+  are our own app and it is not necessary that these images are already built.
+- So we can replace the image line with the building line & specifying the directory path in which the application code & docker file with instructions 
+  that build the docker image.
+- So now if we run the 'docker-compose up' command so first it will build the image with a temporary name.
+
+### docker-compose version
+- This is important to know because we can see the different formats at different places and wonder why some are different.
+- There are 3 different versions:
+  
+![docker_Version](https://github.com/007chiragshah/Docker/assets/131476637/a9fe9492-a1d3-4b31-87d1-c256a460b474)
+
+1. Version: 1
+- There are a few limitations in version 1 as below:
+  - If we want to use another network rather than the default root network then this option is not available.
+  - Order dependency like the db image comes first then voting-app.
+  - With this version docker-compose run with the default network and attach all the container with it and then use the link to communicate the container 
+    with each other.
+
+2. Version: 2
+- The limitations of version 1 are overcome in version 2 and the format of the file is also changed.
+- In that, we cannot directly mention the stack information as first we need to define the property as a service. of it and then we can provide all the 
+  services under that property.
+- How docker-compose will know which version we are using as we are free to use any version so need to provide the 'version: 2' on the top of the file.
+- With version 2 docker will create the dedicated bridge network and then attach all the containers to that network.
+- All containers are then able to communicate with each other by using their service name and no need to use the links.
+- We can get rid of all the links which we have mentioned in version 1 when we convert version 1 to version 2.
+- If we want to specify the dependency, suppose voting app depends on the redis then redis comes first then voting app come and we can add the property 
+  for dependency as below:
+  depends_on:
+       -redis
+
+3. Version: 3
