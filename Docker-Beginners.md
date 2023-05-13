@@ -709,3 +709,6 @@
 - Now if you try to push the image it will be failed as we haven't login yet.
 - So use the 'docker login' to login into that registry.
 - Once login done you can able to push the image.
+
+### Docker Compose
+
