@@ -944,6 +944,10 @@
                                                                                                replicas on the manager node only
 - docker node update --label-add-"ssd=true" worker01  -- It will crate the label ssd=true on worker01
 - docker node update --avaibility=pause node_name -- To update the node avaibility
+- 'docker secret create name_for_which_secrete_create -'  = This command is to create the secrete on the command line, and '-' is used to read the 
+                                                            standard i/p.
+- docker secret create secrete_name file_name -- This will create the secret from the file.
+- docker service create -d --secret dbpass alpine ping 8.8.8.8 -- This command is use to assign the secret to service
 
 ### docker swarm services:
 
@@ -1016,10 +1020,39 @@
           between manager and worker01.
 
 ### docker swarm service creates options
-- There are different options are available for service creation that we can check by running as below:
+- There are different options available for service creation that we can check by running as below:
+  
+   ![swarm_Create_Option](https://github.com/007chiragshah/Docker/assets/131476637/7064bb91-9a02-488a-9df7-258a84fe376c)
+
   - docker service create --help | grep resources
     - by using this we can mention the resources
   - docker service create --help | grep reserve
-    - by using this
+    - by using this we can reserver the space and memory for the service
   - docker service create --help | grep limit
+    - By using this we can set the limit for CPU and memory 
   - docker service create --help | grep update
+    - There are multiple update commands for fields.
+
+### docker swarm - docker secret
+- How to create a secret?
+
+  - We are using docker secret where we have sensitive data and do not want to transfer it over the network.
+  - We can create the secrete by using the command: 'docker secrete create'.
+  - We can create the secrete in 2 ways: 1. from the command line and 2. from the file
+  - For example, if we want to create the secrete for MySQL password then the command will be: 'docker secrete create dbpass -'
+  - Here '-' is used to read the standard input. Once we enter the command it will ask for the DB password then enter it and press the ctrl+d.
+  - Then we can check whether the secrete created or not by command: 'docker secrete ls'
+  - We can also inspect the created docker secrete but it will not show any information.
+  - Another way to create the secrete is we need to create one file and need to write in the file what we need to create the secrete Let's say we want 
+    to create the secrete for 'myfile' and then write this in the file and then run the below command: 'docker secrete create myfile file_name'
+  - Then we can same verify by running the 'docker service ls'
+  - So we can create passwords for different sites like ssh passwords, AWS passwords, TLS certificates, etc. 
+  
+- How to use a secret?
+  - Remember when we assign the secret to any service then only it can use the secret so to assign the secret to service run the below command:
+    'docker service create -d --secret secret_name alpine ping 8.8.8.8'
+  - So now all the container which is under this service can use the secret.
+  - Same we can verify by login in the container as: 'docker container exec -it container_id sh' 
+  - Once we login then need to go to the path '/run/secrets/', Here you will find the file with that secret name and when you cat that file you will see 
+    the data which we have enter while creating the secret here it is 'mydbpass' in this case. 
+  - 
