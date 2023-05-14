@@ -943,6 +943,7 @@
 - docker service create --replicas=3 --constraint="node.role==manager" alpine ping 8.8.8.8  -- We have added the label in command so it will create the 
                                                                                                replicas on the manager node only
 - docker node update --label-add-"ssd=true" worker01  -- It will crate the label ssd=true on worker01
+- docker node update --avaibility=pause node_name -- To update the node avaibility
 
 ### docker swarm services:
 
@@ -1001,5 +1002,24 @@
   docker service create --constraints="engine.labels.name==chiragshah" --replicas=3 -d alpine ping 192.168.25.30 
 - Once the command will run it will create the replicas in worker02.
 
-### docker node avaibility
-- 
+### docker node availability
+- There are 3 availabilities for nodes: 1. active, 2. Pause, and 3. Drain
+ 1. Active: Node is active means it is ready to take the tasks from the manager. 
+ 2. Pause: It means there are already many containers are running but it will not take the new tasks from the manager.
+ 3. Drain: if there are already many containers running and now need to perform some tasks on that node like OS patch-up then we need to move the 
+           running containers to the other node. In that case, the drain will use.
+1. Active- This we have already seen from the start it is taking the tasks from the manager.
+2. Pause- Command: 'docker node update --avaibility=pause worker02' then we can check the availability by running the command: docker node ls
+          - Then create one service with 5 replicas and check single instance will not be assigned to worker02 and that all the load will be shared by 
+            the manager and worker01
+3. Drain- Command: 'docker node update --avaibility=drain worker02' Once you run this command all the containers from the worker02 will be shifted 
+          between manager and worker01.
+
+### docker swarm service creates options
+- There are different options are available for service creation that we can check by running as below:
+  - docker service create --help | grep resources
+    - by using this we can mention the resources
+  - docker service create --help | grep reserve
+    - by using this
+  - docker service create --help | grep limit
+  - docker service create --help | grep update
