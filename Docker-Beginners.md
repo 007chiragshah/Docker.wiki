@@ -929,9 +929,77 @@
 
 ***
 ## Container Orchestration
-- We have seen that we can run the single instance by run the simple docker run command but it will  be the single instance on the single host.
+- We have seen that we can run the single instance by run the simple docker run command but it will be the single instance on the single host.
 - What happens if the number of users are increases then that single instance is not able to handle the load and we need to deploy the multiple instances by running the 'docker run command multiple times.
 
 
 ***
-## 
+### docker swarm commands:
+
+
+- docker service scale service_id=scale number  -- This will scale up the service as the number of valuses
+- docker service create -d -p 8090:80 nginx   -- It will map the port 80 to 8090
+- docker service create --mode=global alpine ping 8.8.8.8  -- This will create a service on each node and also will be added if you add any node later
+- docker service create --replicas=3 --constraint="node.role==manager" alpine ping 8.8.8.8  -- We have added the label in command so it will create the 
+                                                                                               replicas on the manager node only
+- docker node update --label-add-"ssd=true" worker01  -- It will crate the label ssd=true on worker01
+
+### docker swarm services:
+
+
+- Scaling:
+- Suppose we have services with replica 3 and after some days load will increase then we need to scale up the instances and that we can do by the simple 
+  'docker service scale' command as 'docker service scale service_id=scale_num' for example, 'docker service scale 9mvfgth=7'.
+- We can also scale up the multiple services in single command separated by space as 'docker service scale service1_id=scale_val service2_id=scale_val'
+
+- Port Mapping:
+- If we have created one service on the master and if we have done the port mapping then we can access that service from any node IP from the cluster 
+  with the port which is exposed.
+- Suppose we have an nginx service created as: 'docker service create -d -p 8090:80 nginx'.
+- Now we have 3 node cluster created so we can access this service from any node IP from the cluster with port 8090.
+
+###  docker service mode
+- There are two modes of service: 1. Replicated 2. Global
+1. Replicated:
+  - This mode of service is used when we need to create replicas of our services then the swarm manager will manage and assign them to workers. This will 
+    be done by simply adding '--replicas' while running the service create command and this will be helpful to create the 100's of 1000's containers 
+    within the single command: 'docker service create --replicas=3 alpine ping 8.8.8.8'
+
+2. Global mode:
+  - If you want that when you create any service 1 instance will run on each node of the cluster as of now if you have 3 node cluster and then you create 
+    the service then it will be run on every node and when you add the new node in the cluster then that service is automatically added to that node.
+  - This will be achieved by the global service mode, so when we create the service we need to specify --mode=global in the service create command.
+    docker service create --mode=global alpine ping 8.8.8.8
+
+### docker swarm Label and constraint
+- There are 2 types of labels: 1. Node Label, and 2. Engine Label
+1. Node Label
+- If we want to create the service on a particular node then we will use the label and constraint in the command as shown as below:
+  - docker service create --replicas=3 --constraint="node.role==manager" alpine ping 8.8.8.8   -- This will create all the replica in manager node
+  - docker service create --replicas=7 --constraint="node.role==worker" alpine ping 8.8.8.8   -- This will create all the replica in workers node 
+- Now the manage and worker are the default nodes of the docker swarm, now if we want to create user define labels and constraints
+- So to do that we need to create the label that we can use: 'docker node update --label-add-"ssd=true" worker01'
+- the above command will create the label ssd=true on the worker01 node.
+- Now we can verify the same by command: 'docker create service --replicas=3 --constraint="node.role.ssd==true" -d alpine ping 8.8.8.8'
+- So the above command will add the replicas in a node which have the label ssd=true which is worker01 in this case.
+- Now if we also add the same label in worker02 then the container created in worker01 will shift to worker02 or not then the answer is no because it 
+  will not do the work of management for us so if we want to add some containers in worker02 then we need to mention the label in starting only.
+
+2. Engine Label
+- Now what if we want to assign the labels when the service is started then we need to use the engine labels and to create the engine labels need to 
+  follow the below steps:
+  1. Login to the node in which need to create the engine label
+  2. Go to /etc/docker
+  3. create the daemon.json file
+  4. Do the configuration as below:
+    {
+       "labels" : [ "name=chiragshah" ]
+    }
+  5. restart the docker service
+  6. Then check this run the command 'docker node inspect' and we can see the labels are added.
+- Now create the service which will create the replicas which have engine labels as name=chiragshah
+  docker service create --constraints="engine.labels.name==chiragshah" --replicas=3 -d alpine ping 192.168.25.30 
+- Once the command will run it will create the replicas in worker02.
+
+### docker node avaibility
+- 
