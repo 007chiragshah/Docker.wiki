@@ -1054,5 +1054,14 @@
   - So now all the container which is under this service can use the secret.
   - Same we can verify by login in the container as: 'docker container exec -it container_id sh' 
   - Once we login then need to go to the path '/run/secrets/', Here you will find the file with that secret name and when you cat that file you will see 
-    the data which we have enter while creating the secret here it is 'mydbpass' in this case. 
-  - 
+    the data which we have entered while creating the secret here is 'mydbpass' in this case. 
+ 
+### docker swarm overlay networking
+ 
+  ![Screenshot 2023-05-15 070122overay](https://github.com/007chiragshah/Docker/assets/131476637/3bd616ca-c5ce-4ac2-b3e7-91d97b111e6c)
+
+- Suppose we have 3 hosts and on host1 and host3 nginx containers are installed and on host2 mysql containers are installed. As of now, they are 
+  connected with a bridge network in their respective domain.
+= Now if nginx from host 1 or 2 wants to communicate with mysql or each other they cannot because they are not connected with each other as we have not 
+  set such network so they can communicate with each other.
+- 
