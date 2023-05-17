@@ -947,8 +947,14 @@
 - 'docker secret create name_for_which_secrete_create -'  = This command is to create the secrete on the command line, and '-' is used to read the 
                                                             standard i/p.
 - docker secret create secrete_name file_name -- This will create the secret from the file.
-- docker service create -d --secret dbpass alpine ping 8.8.8.8 -- This command is use to assign the secret to service
+- docker service create -d --secret dbpass alpine ping 8.8.8.8 -- This command is used to assign the secret to service
+- docker stack deploy -c docker-compose.yml wordpressstack  -- This command is to run compose file on the entire cluster
+- docker stack ls  --- To list out all the stacks we have created
+- docker stack ps stack_name -- to check the basic details of that stack
+- docker stack rm stack_name -- to remoe the perticular stack
+- docker stack service stack_name  -- To list out the services in the stack
 
+***
 ### docker swarm services:
 
 
@@ -1062,6 +1068,88 @@
 
 - Suppose we have 3 hosts and on host1 and host3 nginx containers are installed and on host2 mysql containers are installed. As of now, they are 
   connected with a bridge network in their respective domain.
-= Now if nginx from host 1 or 2 wants to communicate with mysql or each other they cannot because they are not connected with each other as we have not 
-  set such network so they can communicate with each other.
-- 
+- Now if nginx from host 1 or 2 wants to communicate with mysql or each other they cannot because they are not connected with each other as we have not 
+  set such a network so they can communicate with each other.
+- Overlay network is such that all the host of your cluster is connected to this single network so they can communicate with each other and if you add 
+  any new host assign this network to that host that host also can able to communicate with this and the same is true for new service also.
+  
+  ![overlay_net](https://github.com/007chiragshah/Docker/assets/131476637/ab2b794c-3ce1-4f64-8e57-3e2b20b2ec07)
+
+- We can create this network the same as we have created in docker as 'docker create network overlay' and also we can create this with the docker run 
+  the command just needs to give "bridge=overlay".
+- By default, the communication between worker and manager is encrypted but with this network data will not be encrypted. We can do that with this 
+  network but we need to take care of latency because when we made our network an encrypted network there might be the possibility of latency so need to 
+  take care of this before making an encrypted network.
+- Overlay network encryption will not support Windows machines. 
+
+### Ingres Network
+- Suppose we have one simple instance of nginx which is connected to port 80 of the host and now we have make that instance replica and that replica 
+  also, try to connect with that port 80 but it will get an error "Port is already in use" so it will not be able to connect to that port.
+- But we want to do that and for that, we need to create one ingress network. There will be an inbuilt load balancer available on the ingress network.
+
+  ![ingress_network](https://github.com/007chiragshah/Docker/assets/131476637/f46b0ef5-0282-472b-b39b-1ab057d8802a)
+
+- So as seen in the image now our port 80 is connected to load balancer and now when the traffic will come to port 80 it will be diverted between two 
+  instances.
+
+- So now what happened with the case of the docker swarm
+- Ingress network is the same as an overlay network with the difference of an inbuilt load balancer.
+- Suppose we have 3 node clusters and we have installed nginx with 2 replicas which are in node 1 and node 2 now we have to bind the ip of node 3 with 
+  port 80 of the host. Someone has requested on node 3 so even though there is not any nginx instance running it is listening on port 80 and will divert 
+  the traffic to node 1 and node 2 with the help of a load balancer.
+
+  ![ingress_Swarm](https://github.com/007chiragshah/Docker/assets/131476637/9b9352fc-315b-460e-a175-b6c4f12a873f)
+
+- This is the feature of the docker swarm and on any host of the docker swarm you have requested for service and it is not installed on that host even 
+  though it will redirect you to the proper place if that host is connected with the same ingress network.
+- So whenever we are creating the docker swarm ingress network will automatically be created.
+
+- When you will check the network you will find one  network docker_gwbridge and this network will attach to all the containers whom we have given the 
+  overlay or ingress overlay network.
+- If we did not specify the network while creating the service it will by default attach the ingress overlay network and the docker_gwbridge is connected 
+  to all the containers. Now if we want to attach containers to the overlay network we need to create a new overlay network as we are not able to attach 
+  containers to the existing overlay network.
+- To create a new Overlay network and attach containers to that network then go into that containers and check 'ifconfig' then we can see there are 2 
+  network assigned one is eth0 which is the overlay network and another is eth1 which is the docker_gwbridge network.
+
+***
+## docker swarm - docker stack
+- Suppose you are in one of the nodes of a docker swarm and you run the command "docker-compose up" to make the entire app up but it will give you a 
+  warning that this is a docker swarm and compose cannot be run on the swarm.
+- Then it will create the 2 containers on a single node even though if you give 4-5 replicas it will create on a single node.
+- Now if we need to run the docker-compose file on the docker swarm then we need to use the docker stack because docker-compose is for the single node 
+  and if you want to run your service on the entire cluster then need to use the docker stack
+  
+  ![docker_stack](https://github.com/007chiragshah/Docker/assets/131476637/c6e0c551-c851-4489-93db-b67cc1a3bbdb)
+
+- Now we will think that the same file we are using in docker-compose is the same as we can use in docker stack, so the answer is yes we can use the same 
+  file but there are few components that can be supported on docker-compose but not on docker stack and vise versa. We can get that details from 
+  docs.docker.com
+- So need to run the command: 'docker stack deploy -c docker-compose.yml wordpressstack'
+  Explanation: docker stack deploy -c  == To deploy compose file, here '-c' stands for compose
+               docker-compose.yml  === compose configuration file
+               wordpresstack  == Name of the stack
+- There are different commands for a stack which you can see by 'docker stack --help'
+   - docker stack deploy
+   - docker stack ls 
+   - docker stack ps stack_name
+   - docker stack rm stack_name
+   - docker stack service stack_name
+
+***
+## docker swarm - docker events
+- Whenever we are creating any service or running any container it will create an events abd to know on which node which event is generated we can see 
+  that by using 'docker event' command. It will give you the event logs.
+- We can monitor all the events on the manager nodes like service creation. But when any container created or any network or volume assign to that 
+  container that we can see on the node on which it is created.
+- So if any node has network disconnected or any container or service destroyed we can see that in the events log.
+- We can perform the different operations with docker event as below:
+  1. docker events --since '10m'    -- it will show you events from 10 minutes
+  2. docker events --since '2013-09-03T15:49:29'  
+  3. docker events --since '2013-09-03T15:49:29' --untill --since '2013-09-07T15:49:29'
+  4. docker events --filter 'event=stop'
+  5. docker events --filter 'image=alpine'
+- We can see the mote filter types on link 'https://docs.docker.com/engine/reference/commandline/events/'
+
+
+=========================================================End of Docker===================================================================================
