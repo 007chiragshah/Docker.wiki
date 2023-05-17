@@ -929,11 +929,63 @@
 
 ***
 ## Container Orchestration
-- We have seen that we can run the single instance by run the simple docker run command but it will be the single instance on the single host.
-- What happens if the number of users are increases then that single instance is not able to handle the load and we need to deploy the multiple instances by running the 'docker run command multiple times.
-
+- We have seen that we can run the single instance by running the simple docker run command but it will be the single instance on the single host.
+- What happens if the number of users increases then that single instance is not able to handle the load and we need to deploy multiple instances by 
+  running the 'docker run command multiple times.
+- This is what we need to do manually and also we need to keep watch on the load and performance and need to increase the instance as required.
+- What if the host is not accessible or destroyed then the containers of that host also get inaccessible or destroyed. To resolve this issue we need to 
+  keep one dedicated engineer to keep an eye on this who can check performance and health and also can take action in such a situation.
+- But when we have large no of apps of 1000's containers then this resolution is also not possible. Then we can build some script that can help in this 
+  type of situation.
+- container orchestration is just a solution for that. It is the solution that consists of a set of tools & scripts that can help host containers in a 
+  production environment.
+- Typically containers consist of multiple docker hosts so even if one host fails application is still accessible to others.
+- container orchestration allows you to create 1000's of instance of your application with a single command: 'docker service create replicas=1000 nodejs'
+- Some orchestration helps you to scale your instance automatically when the user increases and scale down when the user decreases also helps to add some 
+  additional hosts.
+- It will also support for advance networking between this container across the different hosts.
+- Also provide support for sharing the same storage between hosts.
+- Multiple solutions available: 1. Docker Swarm, 2. Kubernetes from Google, and 3. mesos.
 
 ***
+## Docker Swarm
+### Swarm Architechture
+- docker swarm architecture provide you with the cluster architecture which consists of multiple docker hosts. It will take care of your service or 
+  application instances into separate hosts for high availability and load balancing across the different systems.
+- So if there are multiple containers running on one host and that host failed then docker swarm will take care of that running container and will 
+  shift all the running containers to another host.
+  
+  ![docker-swarm](https://github.com/007chiragshah/Docker/assets/131476637/938c4be9-096b-47ef-b9f5-caabbae7f523)
+
+- Docker swarm will also take care of the performance, if any service is running or not, any container is destroyed or inaccessible everything will be 
+  taken care of by the docker swarm. As it will give o downtime.
+- In the docker swarm service will be in two states either in the manager state or in the worker state. If we made any machine by default master then it 
+  will also work as a worker, so in single node service will work as master and worker. So we can create the single-node swarm.
+- Our master node will work as a master alone but the worker node can not work alone as it will need at least one master who will assign a task.
+- Now if we want to create any service or want to deploy any container and there are supposed 10 nodes running then we cannot go to any node and run the 
+  command and it will start working. So we need to ask any node that to create any service or app then that node will be the master node, we will ask the 
+  master node and then the master will assign that task to the worker node.
+- Suppose we have asked the master to create the replica for one instance then the master will assign a task to different workers to create the replicas 
+  for example, if the master can ask 7 workers to create 1 replica each or asks 2 workers to create replicas of 4 and 3 respectively.
+- The work of maintaining the state is of the master for example we have created 4 replicas of one instance and after some time 1 will be inaccessible or 
+  destroyed if the master has checked that for this instance he has asked to create 4 replicas but as of now only 3 is there then the master will create 
+  a new replica and will maintain the state. This activity will happen within seconds means if one replica is destroyed or becomes inaccessible master 
+  will create the new replicas within seconds of time. 
+- Suppose there are more than 1 master like 3,5,7 as we have discussed earlier then all master will do an election and make one master a master leader so 
+  if the lead master will destroy the docker swarm and will take care of it and the remaining master will again make any one master as a lead master.
+- All the masters will take care of each other and they all know what is going on in the orchestration not like that only leader will know everything and 
+  this thing is managed by the Raft Consensus Algorithm (https://www.geeksforgeeks.org/raft-consensus-algorithm/).
+- Here we have created the 3 master nodes and others as a worker. Making more manager nodes will not improve the performance instead it will lower your 
+  performance Docker Swarm suggest making a maximum of 7 master node and also the count of the master node should be in odd numbers like 1, 3, 5, etc.
+  Formula 
+
+- swarm setup:
+- To set up the swarm we need to have multiple docker hosts and also docker install on it.
+- Then you designate one host to be a manager or master or a swarm manager and another as a slave or worker. 
+ 
+  ![docker-swarm architecture](https://github.com/007chiragshah/Docker/assets/131476637/e863fb1f-c10a-4aea-998a-4e7aaef8c0c4)
+
+- 
 ### docker swarm commands:
 
 
